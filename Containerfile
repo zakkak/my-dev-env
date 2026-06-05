@@ -3,6 +3,7 @@ ARG USERNAME=sandbox
 ARG USER_UID=1000
 ARG USER_GID=1000
 ARG CLAUDE_CODE_NPM_PACKAGE=@anthropic-ai/claude-code
+ARG GITHUB_COPILOT_NPM_PACKAGE=@github/copilot
 
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
@@ -87,8 +88,7 @@ RUN chmod 0755 /usr/local/bin/install-jdks.sh
 COPY --chown=${USERNAME}:${USERNAME} scripts/clone-projects.sh /usr/local/bin/clone-projects.sh
 RUN chmod 0755 /usr/local/bin/clone-projects.sh
 
-RUN npm install -g ${CLAUDE_CODE_NPM_PACKAGE}
-RUN gh extension install github/gh-copilot
+RUN npm install -g ${CLAUDE_CODE_NPM_PACKAGE} ${GITHUB_COPILOT_NPM_PACKAGE}
 
 USER ${USERNAME}
 WORKDIR ${HOME}
@@ -122,6 +122,6 @@ RUN curl -fsSL https://get.sdkman.io | bash \
     && sdk flush archives \
     && sdk flush temp
 
-RUN cd "${HOME}/jvms" && /usr/local/bin/install-jdks.sh
+RUN cd "${HOME}/jvms" && /usr/local/bin/install-jdks.sh 25
 
 CMD ["bash"]

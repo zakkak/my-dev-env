@@ -6,7 +6,12 @@ else
     export JDK_ARCH=x64
 fi
 
-for JDK_VERSION in 21 25; do
+if [[ $# -eq 0 ]]; then
+    echo "Usage: $(basename "$0") <jdk-version> [<jdk-version> ...]" >&2
+    exit 1
+fi
+
+for JDK_VERSION in "$@"; do
     export JDK_RELEASE=ga
     echo Downloading...
     curl -OJL https://api.adoptium.net/v3/binary/latest/${JDK_VERSION}/${JDK_RELEASE}/linux/${JDK_ARCH}/jdk/hotspot/normal/eclipse
