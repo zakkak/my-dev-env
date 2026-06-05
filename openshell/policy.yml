@@ -1,0 +1,137 @@
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only:
+  - /usr
+  - /lib
+  - /proc
+  - /dev/urandom
+  - /app
+  - /etc
+  - /var/log
+  read_write:
+  - /sandbox
+  - /tmp
+  - /dev/null
+  - /dev/tty
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  _provider_copilot:
+    name: _provider_copilot
+    endpoints:
+    - host: api.githubcopilot.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: api.individual.githubcopilot.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: api.business.githubcopilot.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: api.enterprise.githubcopilot.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: copilot-proxy.githubusercontent.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: telemetry.enterprise.githubcopilot.com
+      port: 443
+    - host: default.exp-tas.com
+      port: 443
+    binaries:
+    - path: /usr/bin/copilot
+    - path: /usr/lib/node_modules/@github/copilot/node_modules/@github/**/copilot
+  _provider_gh_env:
+    name: _provider_gh_env
+    endpoints:
+    - host: api.github.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-only
+    - host: api.github.com
+      path: /graphql
+      port: 443
+      protocol: graphql
+      enforcement: enforce
+      access: read-only
+    - host: github.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      rules:
+      - allow:
+          method: GET
+          path: '**'
+      - allow:
+          method: HEAD
+          path: '**'
+      - allow:
+          method: OPTIONS
+          path: '**'
+      - allow:
+          method: POST
+          path: '**/git-upload-pack'
+    binaries:
+    - path: /usr/bin/gh
+    - path: /usr/local/bin/gh
+    - path: /usr/bin/git
+    - path: /usr/local/bin/git
+  _provider_vertex_env:
+    name: _provider_vertex_env
+    endpoints:
+    - host: '*-aiplatform.googleapis.com'
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: aiplatform.googleapis.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: aiplatform.us.rep.googleapis.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+    - host: aiplatform.eu.rep.googleapis.com
+      port: 443
+      protocol: rest
+      enforcement: enforce
+      access: read-write
+  allow_lafo_ssw_uni_linz_ac_at_443:
+    name: allow_lafo_ssw_uni_linz_ac_at_443
+    endpoints:
+    - host: lafo.ssw.uni-linz.ac.at
+      port: 443
+    binaries:
+    - path: /usr/bin/python3.14
+  allow_repo1_maven_org_443:
+    name: allow_repo1_maven_org_443
+    endpoints:
+    - host: repo1.maven.org
+      port: 443
+    binaries:
+    - path: /usr/bin/python3.14
+  allow_search_maven_org_443:
+    name: allow_search_maven_org_443
+    endpoints:
+    - host: search.maven.org
+      port: 443
+    binaries:
+    - path: /usr/bin/python3.14
