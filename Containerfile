@@ -88,6 +88,7 @@ COPY --chown=${USERNAME}:${USERNAME} scripts/clone-projects.sh /usr/local/bin/cl
 RUN chmod 0755 /usr/local/bin/clone-projects.sh
 
 RUN npm install -g ${CLAUDE_CODE_NPM_PACKAGE}
+RUN gh extension install github/gh-copilot
 
 USER ${USERNAME}
 WORKDIR ${HOME}
