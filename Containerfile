@@ -9,6 +9,7 @@ ARG USER_UID=1000
 ARG USER_GID=1000
 ARG CLAUDE_CODE_NPM_PACKAGE=@anthropic-ai/claude-code
 ARG GITHUB_COPILOT_NPM_PACKAGE=@github/copilot
+ARG CODEX_NPM_PACKAGE=@openai/codex
 
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
@@ -93,10 +94,7 @@ RUN --mount=type=cache,target=/var/cache/dnf \
 #     && rm -rf /var/cache/dnf
 
 RUN groupadd --gid ${USER_GID} ${USERNAME} \
-    && useradd --uid ${USER_UID} --gid ${USER_GID} -d ${HOME} ${USERNAME} \
-    && usermod -aG wheel ${USERNAME} \
-    && echo '%wheel ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-wheel-nopasswd \
-    && chmod 0440 /etc/sudoers.d/90-wheel-nopasswd
+    && useradd --uid ${USER_UID} --gid ${USER_GID} -d ${HOME} ${USERNAME}
 
 RUN install -d -o ${USERNAME} -g ${USERNAME} ${HOME}
 
@@ -106,7 +104,10 @@ COPY --chown=${USERNAME}:${USERNAME} --chmod=0755 scripts/install-jdks.sh script
 
 COPY --chown=${USERNAME}:${USERNAME} dotfiles/.tmux.conf ${HOME}/.tmux.conf
 
-RUN --mount=type=cache,target=/root/.npm npm install -g ${CLAUDE_CODE_NPM_PACKAGE} ${GITHUB_COPILOT_NPM_PACKAGE}
+RUN mkdir -p /etc/openshell
+COPY openshell/policy.yml /etc/openshell/policy.yaml
+
+RUN --mount=type=cache,target=/root/.npm npm install -g ${CLAUDE_CODE_NPM_PACKAGE} ${GITHUB_COPILOT_NPM_PACKAGE} ${CODEX_NPM_PACKAGE}
 RUN npm cache clean --force
 
 USER ${USERNAME}
@@ -114,8 +115,6 @@ WORKDIR ${HOME}
 
 RUN cat >> ${HOME}/.bashrc <<'EOF'
 export MX_PYTHON=python3
-export ANTHROPIC_BASE_URL="https://inference.local"
-export ANTHROPIC_API_KEY=unused
 export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1
 export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 # export JAVA_HOME=/sandbox/jvms/openjdk-25
